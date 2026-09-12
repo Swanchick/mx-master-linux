@@ -7,4 +7,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(X11 REQUIRED)
 
-add_executable(${PROJECT_NAME} src/main.c)
+add_executable(${PROJECT_NAME}
+  src/main.c
+  src/mouse_device.c
+  src/mouse_state.c
+  src/mx_master.c
+)
+
+target_include_directories(logi_mouse_support PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+)
