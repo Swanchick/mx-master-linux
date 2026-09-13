@@ -4,6 +4,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
+#include "constants.h"
 #include "mouse_device.h"
 
 void MouseDevice_SetupDevice(uint32_t fd) {
@@ -40,15 +41,15 @@ void MouseDevice_SetupDevice(uint32_t fd) {
   ioctl(fd, UI_DEV_CREATE);
 }
 
-uint32_t MouseDevice_Open(struct MouseDevice *self) {
-  self->fd = open(VIRTUAL_FILE, O_WRONLY | O_NONBLOCK);
+uint32_t MouseDevice_Open(struct MouseDevice *self, const char *devicepath) {
+  self->fd = open(devicepath, O_WRONLY | O_NONBLOCK);
   if (self->fd < 0) {
-    return 0;
+    return ERROR;
   }
 
   MouseDevice_SetupDevice(self->fd);
 
-  return 0;
+  return SUCCESS;
 }
 
 void MouseDevice_SendKey(struct MouseDevice *self, uint8_t key,
