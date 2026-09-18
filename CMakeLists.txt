@@ -9,9 +9,9 @@ find_package(X11 REQUIRED)
 
 add_executable(${PROJECT_NAME}
   src/main.c
-  src/mouse_device.c
-  src/mouse_state.c
-  src/mx_master.c
+  src/mouse.c
+  src/controller.c
+  src/virtual_device.c
 )
 
 target_include_directories(logi_mouse_support PRIVATE
