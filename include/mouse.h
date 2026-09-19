@@ -38,4 +38,5 @@ struct Mouse {
 enum Result mouse_new(struct Mouse *self, const char *file_path);
 enum ActionResult mouse_process_input(struct Mouse *self);
 uint8_t mouse_is_action_ready(struct Mouse *self);
+void mouse_reset_action(struct Mouse *self);
 void mouse_close(struct Mouse *self);

@@ -5,25 +5,22 @@
 #include <linux/input.h>
 #include <linux/uinput.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <sys/ioctl.h>
 #include <sys/types.h>
 #include <unistd.h>
 
-#define MIN_DIFFERENCE 50
+#define MIN_DIFFERENCE 3
 
 static void set_mouse_block(ssize_t fd, uint8_t block) {
         ioctl(fd, EVIOCGRAB, block);
-}
-
-static uint8_t get_action_sum(struct Action *action) {
-        return (uint8_t)action->relative_type + (uint8_t)action->button_type;
 }
 
 static enum ActionResult process_key_input(struct Mouse *self) {
         uint16_t code = self->event.code;
         uint16_t value = self->event.value;
 
-        if (code != BTN_BACK || code != BTN_FORWARD) {
+        if (code != BTN_BACK && code != BTN_FORWARD) {
                 return ACTION_NONBLOCK;
         }
 
@@ -47,7 +44,7 @@ static enum ActionResult process_relative_input(struct Mouse *self) {
         uint16_t code = self->event.code;
         int16_t value = self->event.value;
 
-        if (code != REL_X || code != REL_Y) {
+        if (!(code == REL_X || code == REL_Y)) {
                 return ACTION_NONBLOCK;
         }
 
@@ -60,8 +57,8 @@ static enum ActionResult process_relative_input(struct Mouse *self) {
         } else if (code == REL_X && value < -MIN_DIFFERENCE) {
                 self->action.relative_type = REL_LEFT;
         } else if (code == REL_Y && value > MIN_DIFFERENCE) {
-                self->action.relative_type = REL_BOTTOM;
-        } else if (code == REL_Y && value < MIN_DIFFERENCE) {
+                self->action.relative_type = REL_TOP;
+        } else if (code == REL_Y && value < -MIN_DIFFERENCE) {
                 self->action.relative_type = REL_TOP;
         }
 
@@ -73,7 +70,7 @@ static enum ActionResult process_input(struct Mouse *self) {
         case EV_KEY:
                 return process_key_input(self);
         case EV_REL:
-                break;
+                return process_relative_input(self);
         }
 
         return ACTION_NONBLOCK;
@@ -82,6 +79,7 @@ static enum ActionResult process_input(struct Mouse *self) {
 enum Result mouse_new(struct Mouse *self, const char *file_path) {
         self->fd = open(file_path, O_RDONLY);
         if (self->fd < 0) {
+                fprintf(stderr, "Cannot find mouse device!\n");
                 return RESULT_ERROR;
         }
 
@@ -100,9 +98,17 @@ enum ActionResult mouse_process_input(struct Mouse *self) {
                 return ACTION_NONBLOCK;
         }
 
-        process_input(self);
+        return process_input(self);
+}
 
-        return ACTION_NONBLOCK;
+uint8_t mouse_is_action_ready(struct Mouse *self) {
+        return (self->action.relative_type != REL_NONE &&
+                self->action.button_type != BUTTON_NONE);
+}
+
+void mouse_reset_action(struct Mouse *self) {
+        self->action.button_type = BUTTON_NONE;
+        self->action.relative_type = REL_NONE;
 }
 
 void mouse_close(struct Mouse *self) {
