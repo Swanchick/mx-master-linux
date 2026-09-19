@@ -36,6 +36,7 @@ static void virtual_device_setup(ssize_t fd) {
         ioctl(fd, UI_SET_RELBIT, REL_X);
         ioctl(fd, UI_SET_RELBIT, REL_Y);
         ioctl(fd, UI_SET_RELBIT, REL_WHEEL);
+        ioctl(fd, UI_SET_RELBIT, REL_WHEEL_HI_RES);
 
         ioctl(fd, UI_DEV_SETUP, &usetup);
         ioctl(fd, UI_DEV_CREATE);
