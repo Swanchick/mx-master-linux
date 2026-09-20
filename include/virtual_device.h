@@ -1,6 +1,8 @@
 #pragma once
 #include "mouse.h"
 #include "result.h"
+#include <stdint.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 struct VirtualDevice {
@@ -12,9 +14,7 @@ enum Result virtual_device_new(struct VirtualDevice *self,
 
 void virtual_device_write(struct VirtualDevice *self, struct Mouse *mouse);
 
-void virtual_device_move_right(struct VirtualDevice *self);
-void virtual_device_move_top(struct VirtualDevice *self);
-void virtual_device_move_left(struct VirtualDevice *self);
-void virtual_device_move_bottom(struct VirtualDevice *self);
+void virtual_device_execute(struct VirtualDevice *self, uint16_t *codes,
+                            size_t n);
 
 void virtual_device_close(struct VirtualDevice *self);

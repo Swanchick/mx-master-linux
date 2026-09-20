@@ -31,6 +31,8 @@ static void virtual_device_setup(ssize_t fd) {
         ioctl(fd, UI_SET_KEYBIT, KEY_LEFTCTRL);
         ioctl(fd, UI_SET_KEYBIT, KEY_LEFT);
         ioctl(fd, UI_SET_KEYBIT, KEY_RIGHT);
+        ioctl(fd, UI_SET_KEYBIT, KEY_UP);
+        ioctl(fd, UI_SET_KEYBIT, KEY_DOWN);
         ioctl(fd, UI_SET_KEYBIT, KEY_W);
 
         ioctl(fd, UI_SET_RELBIT, REL_X);
@@ -78,37 +80,16 @@ void virtual_device_write(struct VirtualDevice *self, struct Mouse *mouse) {
         write(self->fd, &mouse->event, sizeof(mouse->event));
 }
 
-void virtual_device_move_right(struct VirtualDevice *self) {
-        virtual_device_press(self, KEY_LEFTCTRL, 1);
-        virtual_device_press(self, KEY_LEFTMETA, 1);
-        virtual_device_press(self, KEY_RIGHT, 1);
+void virtual_device_execute(struct VirtualDevice *self, uint16_t *codes,
+                            size_t n) {
+        for (ssize_t i = 0; i < n; i++) {
+                virtual_device_press(self, codes[i], 1);
+        }
         virtual_device_sync(self);
 
-        virtual_device_press(self, KEY_LEFTCTRL, 0);
-        virtual_device_press(self, KEY_LEFTMETA, 0);
-        virtual_device_press(self, KEY_RIGHT, 0);
-        virtual_device_sync(self);
-}
-
-void virtual_device_move_top(struct VirtualDevice *self) {
-        virtual_device_press(self, KEY_LEFTMETA, 1);
-        virtual_device_press(self, KEY_W, 1);
-        virtual_device_sync(self);
-
-        virtual_device_press(self, KEY_LEFTMETA, 0);
-        virtual_device_press(self, KEY_W, 0);
-        virtual_device_sync(self);
-}
-
-void virtual_device_move_left(struct VirtualDevice *self) {
-        virtual_device_press(self, KEY_LEFTCTRL, 1);
-        virtual_device_press(self, KEY_LEFTMETA, 1);
-        virtual_device_press(self, KEY_LEFT, 1);
-        virtual_device_sync(self);
-
-        virtual_device_press(self, KEY_LEFTCTRL, 0);
-        virtual_device_press(self, KEY_LEFTMETA, 0);
-        virtual_device_press(self, KEY_LEFT, 0);
+        for (ssize_t i = 0; i < n; i++) {
+                virtual_device_press(self, codes[i], 0);
+        }
         virtual_device_sync(self);
 }
 

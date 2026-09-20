@@ -12,19 +12,7 @@ static void controller_process_input(struct Controller *self) {
 
         struct Action *action = &self->mouse.action;
 
-        if (action->button_type == BUTTON_PAD &&
-            action->relative_type == REL_RIGHT) {
-                virtual_device_move_right(&self->virtual_device);
-        } else if (action->button_type == BUTTON_PAD &&
-                   action->relative_type == REL_TOP) {
-                virtual_device_move_top(&self->virtual_device);
-        } else if (action->button_type == BUTTON_PAD &&
-                   action->relative_type == REL_LEFT) {
-                virtual_device_move_left(&self->virtual_device);
-        } else if (action->button_type == BUTTON_PAD &&
-                   action->relative_type == REL_BOTTOM) {
-                virtual_device_move_bottom(&self->virtual_device);
-        }
+        self->functions[action->button_type](self, action->relative_type);
 
         mouse_reset_action(&self->mouse);
 }

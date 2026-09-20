@@ -6,6 +6,8 @@
 struct Controller {
         struct Mouse mouse;
         struct VirtualDevice virtual_device;
+        enum Result (*functions[3])(struct Controller *controller,
+                                    enum RelativeType relative_type);
 };
 
 enum Result controller_new(struct Controller *self, const char *mouse_path,

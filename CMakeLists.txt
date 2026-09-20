@@ -12,6 +12,8 @@ add_executable(${PROJECT_NAME}
   src/mouse.c
   src/controller.c
   src/virtual_device.c
+  src/button_pad.c
+  src/button_front.c
 )
 
 target_include_directories(logi_mouse_support PRIVATE

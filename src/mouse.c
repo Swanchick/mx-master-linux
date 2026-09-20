@@ -57,7 +57,7 @@ static enum ActionResult process_relative_input(struct Mouse *self) {
         } else if (code == REL_X && value < -MIN_DIFFERENCE) {
                 self->action.relative_type = REL_LEFT;
         } else if (code == REL_Y && value > MIN_DIFFERENCE) {
-                self->action.relative_type = REL_TOP;
+                self->action.relative_type = REL_BOTTOM;
         } else if (code == REL_Y && value < -MIN_DIFFERENCE) {
                 self->action.relative_type = REL_TOP;
         }
