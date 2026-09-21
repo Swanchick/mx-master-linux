@@ -12,7 +12,12 @@ static void controller_process_input(struct Controller *self) {
 
         struct Action *action = &self->mouse.action;
 
-        self->functions[action->button_type](self, action->relative_type);
+        enum Result result =
+            self->functions[action->button_type](self, action->relative_type);
+
+        if (result != RESULT_OK) {
+                fprintf(stderr, "There was an error in button handler");
+        }
 
         mouse_reset_action(&self->mouse);
 }
