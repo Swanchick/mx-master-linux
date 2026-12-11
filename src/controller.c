@@ -44,6 +44,7 @@ enum Result controller_new(struct Controller *self, const char *mouse_path,
 enum Result controller_process(struct Controller *self) {
         while (1) {
                 enum ActionResult res = mouse_process_input(&self->mouse);
+
                 switch (res) {
                 case ACTION_BLOCK:
                         controller_process_input(self);
